@@ -1,0 +1,1 @@
+{"root":["./src/env.d.ts","./src/main.ts","./src/lib/db.ts","./src/lib/pdf.ts","./src/lib/useroom.ts","./src/lib/usetheme.ts","./src/lib/uuid.ts","./src/app.vue","./src/components/historypanel.vue","./src/components/homeview.vue","./src/components/pokerboard.vue","./src/components/retroboard.vue","./shared/types.ts"],"version":"5.9.3"}

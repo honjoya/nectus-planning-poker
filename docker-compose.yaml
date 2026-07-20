@@ -1,0 +1,35 @@
+# =============================================================================
+# Nectus Planning Poker — self-hosting (single instance).
+#
+# IMPORTANT: This runs the Cloudflare runtime (workerd) locally inside ONE
+# container. It is meant for on-prem / simple self-hosting. Durable Objects
+# (used for real-time rooms) live inside this single instance, so it does NOT
+# scale to multiple replicas. For managed, multi-region production, deploy to
+# Cloudflare with `npm run deploy` instead.
+#
+# Usage:
+#   docker compose up -d --build
+#   # open http://localhost:8787
+#
+# Put a reverse proxy (Caddy/Nginx/Traefik) in front for HTTPS. WebSockets must
+# be allowed to upgrade (the app connects to /ws).
+# =============================================================================
+services:
+  app:
+    build: .
+    image: nectus-planning-poker
+    container_name: nectus-planning-poker
+    ports:
+      - "8787:8787"
+    environment:
+      # Disable Wrangler telemetry and interactive prompts inside the container.
+      WRANGLER_SEND_METRICS: "false"
+      CI: "true"
+    volumes:
+      # Persist Durable Object (live room) state across restarts. Optional —
+      # session history is stored in each user's browser (IndexedDB), not here.
+      - do-state:/app/.wrangler
+    restart: unless-stopped
+
+volumes:
+  do-state:

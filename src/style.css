@@ -1,0 +1,261 @@
+/* ==========================================================================
+   Design tokens — tema claro (padrão) e escuro via [data-theme].
+   O <html data-theme> é definido antes da pintura (script no index.html).
+   ========================================================================== */
+:root,
+:root[data-theme="light"] {
+  --bg: #f7f8fa;
+  --surface: #ffffff;
+  --surface-2: #f1f3f6;
+  --surface-hover: #eceff3;
+  --border: #e6e8ec;
+  --border-strong: #d3d7de;
+  --text: #16181d;
+  --muted: #6b7280;
+  --primary: #4f46e5;
+  --primary-hover: #4338ca;
+  --primary-soft: #eef0fe;
+  --on-primary: #ffffff;
+  --danger: #e5484d;
+  --success: #30a46c;
+  --warning: #f5a623;
+  --shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.05);
+  --shadow-md: 0 4px 16px rgba(16, 24, 40, 0.08);
+  /* Mesa de Planning Poker — tema claro */
+  --mesa-bg: radial-gradient(circle at 50% 38%, #eef6f2, #e0ece7);
+  --felt-1: #d9ede2;
+  --felt-2: #c7e2d5;
+  --felt-edge: rgba(63, 195, 238, 0.4);
+  --felt-text: #4b5563;
+  --card-back-text: #0b3a2e;
+}
+
+:root[data-theme="dark"] {
+  --bg: #0d0f13;
+  --surface: #16191f;
+  --surface-2: #1d2129;
+  --surface-hover: #242933;
+  --border: #272c35;
+  --border-strong: #333a45;
+  --text: #e7e9ee;
+  --muted: #949cab;
+  --primary: #6d69f5;
+  --primary-hover: #837fff;
+  --primary-soft: #1e1f3a;
+  --on-primary: #ffffff;
+  --danger: #f16063;
+  --success: #3dd68c;
+  --warning: #f5a623;
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 8px 28px rgba(0, 0, 0, 0.45);
+  /* Mesa de Planning Poker — tema escuro */
+  --mesa-bg: radial-gradient(circle at 50% 38%, #0d3543, #06171f);
+  --felt-1: #0f3d4a;
+  --felt-2: #0a2c37;
+  --felt-edge: rgba(125, 225, 88, 0.28);
+  --felt-text: #9fb2b0;
+  --card-back-text: #06231a;
+}
+
+/* Fallback para quando o JS não roda: segue o sistema. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    --bg: #0d0f13;
+    --surface: #16191f;
+    --surface-2: #1d2129;
+    --surface-hover: #242933;
+    --border: #272c35;
+    --border-strong: #333a45;
+    --text: #e7e9ee;
+    --muted: #949cab;
+    --primary: #6d69f5;
+    --primary-hover: #837fff;
+    --primary-soft: #1e1f3a;
+    --danger: #f16063;
+    --success: #3dd68c;
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+    --shadow-md: 0 8px 28px rgba(0, 0, 0, 0.45);
+  }
+}
+
+:root {
+  --radius-sm: 8px;
+  --radius: 12px;
+  --radius-lg: 16px;
+  /* Acento da mesa (ciano → verde), igual nos dois temas. */
+  --acc-1: #3fc3ee;
+  --acc-2: #7de158;
+  --acc-grad: linear-gradient(140deg, #3fc3ee, #7de158);
+  font-family:
+    "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  color-scheme: light dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100vh;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+  transition:
+    background 0.2s ease,
+    color 0.2s ease;
+}
+
+h1,
+h2,
+h3 {
+  letter-spacing: -0.01em;
+}
+
+/* ------------------------------------------------------------------ Buttons */
+button {
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  padding: 0.5rem 0.9rem;
+  border-radius: var(--radius-sm);
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease,
+    box-shadow 0.15s ease,
+    transform 0.04s ease;
+}
+button:hover {
+  background: var(--surface-hover);
+  border-color: var(--border-strong);
+}
+button:active {
+  transform: translateY(1px);
+}
+button:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 35%, transparent);
+}
+button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+button.primary {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--on-primary);
+  box-shadow: var(--shadow-sm);
+}
+button.primary:hover {
+  background: var(--primary-hover);
+  border-color: var(--primary-hover);
+}
+button.danger {
+  color: var(--danger);
+  border-color: color-mix(in srgb, var(--danger) 45%, var(--border));
+  background: transparent;
+}
+button.danger:hover {
+  background: color-mix(in srgb, var(--danger) 12%, transparent);
+}
+button.ghost {
+  background: transparent;
+  border-color: transparent;
+}
+button.ghost:hover {
+  background: var(--surface-2);
+  border-color: transparent;
+}
+
+/* ------------------------------------------------------------------- Inputs */
+input,
+textarea,
+select {
+  font: inherit;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 0.6rem 0.75rem;
+  width: 100%;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+input::placeholder,
+textarea::placeholder {
+  color: var(--muted);
+}
+input:focus,
+textarea:focus,
+select:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 22%, transparent);
+}
+
+/* -------------------------------------------------------------------- Cards */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+}
+
+.container {
+  width: 100%;
+  margin: 0 auto;
+  padding: 1.25rem;
+}
+
+/* ----------------------------------------------------------------- Helpers */
+.row {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+.spread {
+  justify-content: space-between;
+}
+.wrap {
+  flex-wrap: wrap;
+}
+.muted {
+  color: var(--muted);
+}
+.pill {
+  font-size: 0.72rem;
+  font-weight: 500;
+  padding: 0.18rem 0.6rem;
+  border-radius: 999px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  color: var(--muted);
+}
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+  flex: none;
+}
+.dot.online {
+  background: var(--success);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--success) 22%, transparent);
+}
+.dot.offline {
+  background: var(--muted);
+}
+
+::selection {
+  background: color-mix(in srgb, var(--primary) 28%, transparent);
+}

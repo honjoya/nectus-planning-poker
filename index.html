@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <!-- SEO -->
+    <title>
+      Nectus Planning Poker — Estimativa ágil e retrospectiva em tempo real
+    </title>
+    <meta
+      name="description"
+      content="Nectus Planning Poker: ferramenta gratuita de Planning Poker (Fibonacci) e retrospectiva de Scrum, multiusuário e em tempo real. Estime histórias com o time, revele votos, cronometre a rodada e exporte a retrospectiva em PDF."
+    />
+    <meta
+      name="keywords"
+      content="planning poker, scrum poker, estimativa ágil, fibonacci, retrospectiva, scrum, agile, sprint, story points, retrospective, tempo real, Nectus"
+    />
+    <meta name="author" content="Nectus" />
+    <meta name="theme-color" content="#4f46e5" />
+    <meta name="robots" content="index, follow" />
+    <!-- TODO: defina o domínio real ao publicar:
+    <link rel="canonical" href="https://SEU-DOMINIO/" />
+    <meta property="og:url" content="https://SEU-DOMINIO/" />
+    <meta property="og:image" content="https://SEU-DOMINIO/og.png" /> -->
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Nectus Planning Poker" />
+    <meta
+      property="og:title"
+      content="Nectus Planning Poker — Estimativa ágil e retrospectiva em tempo real"
+    />
+    <meta
+      property="og:description"
+      content="Planning Poker (Fibonacci) e retrospectiva de Scrum, multiusuário e em tempo real. Vote, revele, cronometre e exporte em PDF."
+    />
+    <meta property="og:locale" content="pt_BR" />
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta
+      name="twitter:title"
+      content="Nectus Planning Poker — Estimativa ágil em tempo real"
+    />
+    <meta
+      name="twitter:description"
+      content="Planning Poker (Fibonacci) e retrospectiva de Scrum, multiusuário e em tempo real. Vote, revele, cronometre e exporte em PDF."
+    />
+    <script>
+      // Aplica o tema antes da pintura para evitar "flash" de tema errado.
+      (function () {
+        try {
+          var s = localStorage.getItem("agile:theme");
+          var t =
+            s === "light" || s === "dark"
+              ? s
+              : matchMedia("(prefers-color-scheme: dark)").matches
+                ? "dark"
+                : "light";
+          document.documentElement.dataset.theme = t;
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,37 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "nectus-planning-poker",
+  "main": "worker/index.ts",
+  "compatibility_date": "2025-01-09",
+  "compatibility_flags": ["nodejs_compat"],
+  // URL de fallback *.workers.dev (sempre funciona, útil enquanto o domínio
+  // próprio é provisionado).
+  "workers_dev": true,
+  "preview_urls": true,
+  // Custom Domain do Worker. Com custom_domain:true o Wrangler cria o vínculo
+  // hostname -> Worker E o registro DNS correto (proxied) automaticamente.
+  // A zona nectus.com.br precisa estar na mesma conta Cloudflare.
+  "routes": [{ "pattern": "agile.nectus.com.br", "custom_domain": true }],
+  "assets": {
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*", "/ws", "/ws/*"]
+  },
+  "observability": {
+    "enabled": true
+  },
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "ROOM",
+        "class_name": "Room"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": ["Room"]
+    }
+  ]
+}
