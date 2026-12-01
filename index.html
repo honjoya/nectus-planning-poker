@@ -19,13 +19,14 @@
     <meta name="author" content="Nectus" />
     <meta name="theme-color" content="#4f46e5" />
     <meta name="robots" content="index, follow" />
-    <!-- TODO: defina o domínio real ao publicar:
-    <link rel="canonical" href="https://SEU-DOMINIO/" />
-    <meta property="og:url" content="https://SEU-DOMINIO/" />
-    <meta property="og:image" content="https://SEU-DOMINIO/og.png" /> -->
+    <meta name="googlebot" content="index, follow" />
+    <link rel="canonical" href="https://agile.nectus.com.br/" />
 
     <!-- Open Graph -->
     <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://agile.nectus.com.br/" />
+    <!-- TODO: criar a imagem public/og.png (1200x630) e descomentar:
+    <meta property="og:image" content="https://agile.nectus.com.br/og.png" /> -->
     <meta property="og:site_name" content="Nectus Planning Poker" />
     <meta
       property="og:title"
@@ -47,6 +48,29 @@
       name="twitter:description"
       content="Planning Poker (Fibonacci) e retrospectiva de Scrum, multiusuário e em tempo real. Vote, revele, cronometre e exporte em PDF."
     />
+
+    <!-- Dados estruturados (Google Rich Results) -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "Nectus Planning Poker",
+        "url": "https://agile.nectus.com.br/",
+        "description": "Ferramenta gratuita de Planning Poker (Fibonacci) e retrospectiva de Scrum, multiusuário e em tempo real. Estime histórias com o time, revele votos, cronometre a rodada e exporte a retrospectiva em PDF.",
+        "applicationCategory": "BusinessApplication",
+        "operatingSystem": "Web",
+        "inLanguage": "pt-BR",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "BRL"
+        },
+        "author": {
+          "@type": "Organization",
+          "name": "Nectus"
+        }
+      }
+    </script>
     <script>
       // Aplica o tema antes da pintura para evitar "flash" de tema errado.
       (function () {

@@ -15,13 +15,17 @@ const showHistory = ref(false);
 const showPeople = ref(false);
 const copied = ref(false);
 
-const inviteRoom =
-  new URLSearchParams(location.search).get("room") ?? undefined;
+const inviteRoom = ref<string | undefined>(
+  new URLSearchParams(location.search).get("room") ?? undefined,
+);
 
 // Guarda localmente que este navegador criou (é dono/facilitador) desta sala,
 // para reentrar como facilitador após reload em vez de virar participante.
-const ownsRoom =
-  !!inviteRoom && localStorage.getItem(`agile:owns:${inviteRoom}`) === "1";
+const ownsRoom = computed(
+  () =>
+    !!inviteRoom.value &&
+    localStorage.getItem(`agile:owns:${inviteRoom.value}`) === "1",
+);
 
 const joined = computed(() => !!room.participantId.value && !!room.state.value);
 const mode = computed<Mode>(() => room.state.value?.mode ?? "poker");
@@ -53,9 +57,19 @@ function kick(id: string) {
 
 function leave() {
   room.disconnect();
+  inviteRoom.value = undefined;
   const url = new URL(location.href);
   url.searchParams.delete("room");
   history.replaceState({}, "", url);
+}
+
+function renameSelf() {
+  const current = room.me.value?.name ?? "";
+  const next = prompt("Alterar seu nome:", current);
+  if (next === null) return;
+  const clean = next.trim().slice(0, 40);
+  if (!clean) return;
+  room.send({ type: "rename", name: clean });
 }
 
 async function copyLink() {
@@ -188,6 +202,16 @@ onUnmounted(() => window.removeEventListener("click", closePeople));
                   >
                 </span>
                 <button
+                  v-if="p.id === room.participantId.value"
+                  class="ghost edit-self"
+                  type="button"
+                  title="Alterar seu nome"
+                  aria-label="Alterar seu nome"
+                  @click="renameSelf"
+                >
+                  <span aria-hidden="true">✏️</span>
+                </button>
+                <button
                   v-if="
                     room.isFacilitator.value &&
                     p.id !== room.participantId.value
@@ -238,7 +262,7 @@ onUnmounted(() => window.removeEventListener("click", closePeople));
       </nav>
     </header>
 
-    <main class="container">
+    <main class="container container--board">
       <PokerBoard
         v-if="mode === 'poker' && room.state.value"
         :state="room.state.value"
@@ -255,6 +279,10 @@ onUnmounted(() => window.removeEventListener("click", closePeople));
         @saved="onSaved"
       />
     </main>
+
+    <footer class="app-footer">
+      developed by <strong>Honjoya Tecnologia</strong>
+    </footer>
 
     <HistoryPanel
       ref="historyRef"
@@ -426,6 +454,10 @@ onUnmounted(() => window.removeEventListener("click", closePeople));
   color: var(--danger);
   padding: 0.1rem 0.45rem;
 }
+.edit-self {
+  padding: 0.1rem 0.4rem;
+  font-size: 0.85rem;
+}
 main {
   flex: 1;
   display: flex;
@@ -435,6 +467,18 @@ main {
 }
 main > * {
   flex: 1;
+}
+.app-footer {
+  flex: none;
+  text-align: center;
+  padding: 1rem;
+  font-size: 0.78rem;
+  color: var(--muted);
+  border-top: 1px solid var(--border);
+}
+.app-footer strong {
+  color: var(--text);
+  font-weight: 600;
 }
 .toast {
   position: fixed;

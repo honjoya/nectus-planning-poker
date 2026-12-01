@@ -216,6 +216,9 @@ select:focus {
   margin: 0 auto;
   padding: 1.25rem;
 }
+.container--board {
+  max-width: 1800px;
+}
 
 /* ----------------------------------------------------------------- Helpers */
 .row {

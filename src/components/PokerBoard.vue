@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref } from "vue";
+import { computed, nextTick, onMounted, onUnmounted, ref } from "vue";
 import {
   FIBONACCI_DECK,
   type ClientMessage,
@@ -52,18 +52,32 @@ const consensus = computed(
     numericVotes.value.length >= 2 && new Set(numericVotes.value).size === 1,
 );
 
-// ---- História ----
-const editingStory = ref(false);
-const storyDraft = ref("");
-function openStoryEdit() {
-  storyDraft.value = poker.value.story;
-  editingStory.value = true;
+// ---- Alterar nome ----
+const editingName = ref(false);
+const nameDraft = ref("");
+const nameInputRef = ref<HTMLInputElement | null>(null);
+function openNameEdit() {
+  nameDraft.value = me.value?.name ?? "";
+  editingName.value = true;
+  nextTick(() => {
+    nameInputRef.value?.focus();
+    nameInputRef.value?.select();
+  });
 }
-function setStory() {
-  const t = storyDraft.value.trim();
-  if (!t) return;
-  emit("send", { type: "poker:setStory", title: t });
-  editingStory.value = false;
+function saveName() {
+  const n = nameDraft.value.trim().slice(0, 40);
+  if (!n) return;
+  emit("send", { type: "rename", name: n });
+  editingName.value = false;
+}
+function cancelNameEdit() {
+  editingName.value = false;
+}
+
+// ---- Remover participante (facilitador) ----
+function kickParticipant(p: Participant) {
+  if (!confirm(`Remover ${p.name} da sala?`)) return;
+  emit("send", { type: "kick", targetId: p.id });
 }
 
 // ---- Voto ----
@@ -146,48 +160,8 @@ function cardValueFor(pid: string): string {
 
 <template>
   <div class="mesa" :class="{ revealed: poker.revealed }">
-    <!-- Barra superior: história · timer · progresso -->
+    <!-- Barra superior: timer · progresso -->
     <div class="mesa-top">
-      <div class="story-box">
-        <div class="muted xsmall">História / Tarefa</div>
-        <template v-if="editingStory">
-          <div class="row story-edit">
-            <input
-              v-model="storyDraft"
-              placeholder="Definir história para estimar…"
-              aria-label="Título da história ou tarefa"
-              @keyup.enter="setStory"
-              @keyup.esc="editingStory = false"
-            />
-            <button
-              class="primary sm"
-              type="button"
-              aria-label="Salvar história"
-              @click="setStory"
-            >
-              OK
-            </button>
-          </div>
-        </template>
-        <template v-else>
-          <div class="row story-view">
-            <span class="story-title">{{
-              poker.story || "Nenhuma história definida"
-            }}</span>
-            <button
-              v-if="isFacilitator"
-              class="ghost sm"
-              type="button"
-              title="Editar história"
-              aria-label="Editar história/tarefa"
-              @click="openStoryEdit"
-            >
-              <span aria-hidden="true">✏️</span>
-            </button>
-          </div>
-        </template>
-      </div>
-
       <div class="timer" :class="{ ticking: poker.timer.running }">
         <span
           class="clock"
@@ -250,11 +224,20 @@ function cardValueFor(pid: string): string {
           class="avatar"
           :style="{ background: avatarColor(seat.p.id) }"
           :class="{ dim: !seat.p.online }"
-          aria-hidden="true"
         >
-          {{ initials(seat.p.name) }}
-          <span v-if="seat.p.role === 'facilitator'" class="crown">⭐</span>
-          <span v-if="poker.voted.includes(seat.p.id)" class="check">✓</span>
+          <span aria-hidden="true">{{ initials(seat.p.name) }}</span>
+          <span v-if="seat.p.role === 'facilitator'" class="crown" aria-hidden="true">⭐</span>
+          <span v-if="poker.voted.includes(seat.p.id)" class="check" aria-hidden="true">✓</span>
+          <button
+            v-if="isFacilitator"
+            class="seat-kick"
+            type="button"
+            :title="`Remover ${seat.p.name} da sala`"
+            :aria-label="`Remover ${seat.p.name} da sala`"
+            @click="kickParticipant(seat.p)"
+          >
+            <span aria-hidden="true">✕</span>
+          </button>
         </span>
         <span
           v-if="poker.voted.includes(seat.p.id)"
@@ -326,7 +309,46 @@ function cardValueFor(pid: string): string {
           <span v-if="me.role === 'facilitator'" class="crown">⭐</span>
           <span v-if="myVote" class="check">✓</span>
         </span>
-        <span class="seat-name you-name" aria-hidden="true">Você</span>
+        <div v-if="editingName" class="name-edit" @click.stop>
+          <input
+            ref="nameInputRef"
+            v-model="nameDraft"
+            maxlength="40"
+            placeholder="Seu nome"
+            aria-label="Novo nome"
+            @keyup.enter="saveName"
+            @keyup.esc="cancelNameEdit"
+          />
+          <button
+            class="primary sm"
+            type="button"
+            :disabled="!nameDraft.trim()"
+            aria-label="Salvar nome"
+            @click="saveName"
+          >
+            OK
+          </button>
+          <button
+            class="ghost sm"
+            type="button"
+            title="Cancelar"
+            aria-label="Cancelar edição do nome"
+            @click="cancelNameEdit"
+          >
+            ✕
+          </button>
+        </div>
+        <button
+          v-else
+          class="seat-name-btn you-name"
+          type="button"
+          :title="`${me.name} — clique para alterar seu nome`"
+          :aria-label="`Seu nome: ${me.name}. Clique para alterar`"
+          @click="openNameEdit"
+        >
+          <span class="seat-name">{{ me.name }}</span>
+          <span class="edit-icon" aria-hidden="true">✏️</span>
+        </button>
       </div>
     </div>
 
@@ -369,11 +391,6 @@ function cardValueFor(pid: string): string {
   border-radius: var(--radius-lg);
   padding: 1.5rem 1.25rem 1.5rem;
 }
-.xsmall {
-  font-size: 0.68rem;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-}
 .small {
   font-size: 0.8rem;
 }
@@ -386,26 +403,11 @@ function cardValueFor(pid: string): string {
 .mesa-top {
   display: grid;
   grid-template-columns: 1fr auto 1fr;
-  align-items: start;
+  align-items: center;
   gap: 0.75rem;
 }
-.story-box {
-  min-width: 0;
-}
-.story-view {
-  gap: 0.4rem;
-}
-.story-title {
-  font-size: 1.05rem;
-  font-weight: 700;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.story-edit input {
-  min-width: 220px;
-}
 .timer {
+  grid-column: 2;
   justify-self: center;
   display: flex;
   align-items: center;
@@ -429,6 +431,7 @@ function cardValueFor(pid: string): string {
   gap: 0.15rem;
 }
 .votaram {
+  grid-column: 3;
   justify-self: end;
 }
 
@@ -438,16 +441,19 @@ function cardValueFor(pid: string): string {
   width: 100%;
   max-width: 920px;
   margin: 0.5rem auto 0;
-  flex: 1; /* preenche a altura disponível */
-  min-height: 420px;
+  aspect-ratio: 16 / 10; /* trava a proporção — felt/assentos não distorcem */
+  flex: none; /* altura derivada da proporção (antes era flex: 1) */
   padding-bottom: 40px; /* espaço para o nome "Você" */
 }
 .felt {
   position: absolute;
   left: 50%;
   top: 47%;
-  width: 62%;
+  /* Altura fixa + aspect-ratio 1 mantém a mesa sempre redonda (círculo),
+     independente da proporção do container (16/10 no desktop, 1/1 no mobile). */
   height: 60%;
+  aspect-ratio: 1 / 1;
+  width: auto;
   transform: translate(-50%, -50%);
   border-radius: 50%;
   background:
@@ -520,6 +526,31 @@ function cardValueFor(pid: string): string {
   place-items: center;
   border: 2px solid var(--felt-2);
 }
+.seat-kick {
+  position: absolute;
+  top: -6px;
+  left: -6px;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--danger);
+  font-size: 0.62rem;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  opacity: 0.75;
+  box-shadow: var(--shadow-sm);
+}
+.seat-kick:hover,
+.seat-kick:focus-visible {
+  opacity: 1;
+  background: var(--danger);
+  border-color: var(--danger);
+  color: #fff;
+}
 
 /* ---- Cartas na mesa ---- */
 .card {
@@ -587,9 +618,48 @@ function cardValueFor(pid: string): string {
 .me-seat {
   left: 50%;
   top: 86%;
+  z-index: 5;
 }
 .you-name {
   color: var(--acc-2);
+}
+.seat-name-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.15rem 0.45rem;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: transparent;
+  max-width: 180px;
+}
+.seat-name-btn:hover {
+  background: color-mix(in srgb, var(--surface) 70%, transparent);
+  border-color: var(--border);
+}
+.seat-name-btn .seat-name {
+  max-width: 140px;
+}
+.edit-icon {
+  font-size: 0.7rem;
+  opacity: 0.8;
+  flex: none;
+}
+.name-edit {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.25rem;
+  box-shadow: var(--shadow-md);
+  z-index: 20;
+}
+.name-edit input {
+  width: 150px;
+  padding: 0.3rem 0.5rem;
+  font-size: 0.85rem;
 }
 
 /* ---- Centro ---- */
@@ -690,12 +760,15 @@ function cardValueFor(pid: string): string {
     aspect-ratio: 1 / 1;
   }
   .mesa-top {
-    grid-template-columns: 1fr;
-    justify-items: start;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
     gap: 0.5rem;
   }
   .timer,
   .votaram {
+    grid-column: auto;
     justify-self: start;
   }
   .avatar {

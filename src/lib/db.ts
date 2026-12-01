@@ -8,7 +8,7 @@ export interface PokerRecord {
   id: string;
   kind: "poker";
   roomId: string;
-  story: string;
+  story?: string;
   savedAt: number;
   votes: { name: string; value: PokerCard }[];
   average: number | null;

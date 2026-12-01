@@ -104,6 +104,13 @@ export function useRoom() {
   }
 
   function send(msg: ClientMessage) {
+    if (msg.type === "rename") {
+      const clean = msg.name.trim().slice(0, 40);
+      if (!clean) return;
+      if (joinInfo) joinInfo.name = clean;
+      localStorage.setItem("agile:name", clean);
+      msg = { type: "rename", name: clean };
+    }
     if (ws && ws.readyState === WebSocket.OPEN) {
       ws.send(JSON.stringify(msg));
     }

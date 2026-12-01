@@ -88,7 +88,7 @@ async function clearAll() {
           </div>
           <div class="title">
             <template v-if="s.kind === 'poker'">
-              {{ s.story || "(sem título)" }}
+              {{ s.story || `Sala ${s.roomId.slice(0, 6)}` }}
               <span class="muted small"
                 >— média {{ s.average ?? "—" }}, {{ s.votes.length }} votos</span
               >

@@ -25,7 +25,6 @@ function newRoomState(roomId: string): RoomState {
     mode: "poker",
     participants: [],
     poker: {
-      story: "",
       revealed: false,
       voted: [],
       votes: {},
@@ -158,6 +157,18 @@ export class Room extends DurableObject<Env> {
         return;
       }
 
+      case "rename": {
+        const p = me();
+        if (!p) return;
+        const name = msg.name.trim().slice(0, 40);
+        if (!name) return;
+        p.name = name;
+        for (const c of s.retro.cards) {
+          if (c.authorId === pid) c.authorName = name;
+        }
+        return;
+      }
+
       case "setMode":
         if (me()?.role !== "facilitator") return;
         s.mode = msg.mode;
@@ -193,15 +204,6 @@ export class Room extends DurableObject<Env> {
       }
 
       // ---- Planning Poker ----
-      case "poker:setStory":
-        s.poker.story = msg.title.trim().slice(0, 200);
-        s.poker.revealed = false;
-        s.poker.votes = {};
-        s.poker.voted = [];
-        // Nova história: zera e inicia o cronômetro automaticamente.
-        s.poker.timer = { running: true, startedAt: Date.now(), elapsedMs: 0 };
-        return;
-
       case "poker:vote": {
         s.poker.votes[pid] = msg.value;
         if (!s.poker.voted.includes(pid)) s.poker.voted.push(pid);

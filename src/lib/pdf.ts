@@ -21,15 +21,16 @@ export function exportPokerPDF(rec: PokerRecord) {
   const doc = new jsPDF();
   header(doc, "Planning Poker", `Sala: ${rec.roomId} — ${fmtDate(rec.savedAt)}`);
 
-  doc.setFontSize(12);
-  doc.text("História / Tarefa estimada", 14, 38);
-  doc.setFontSize(11);
-  doc.setTextColor(80, 80, 80);
-  const storyLines = doc.splitTextToSize(rec.story || "(sem título)", 180);
-  doc.text(storyLines, 14, 45);
-  doc.setTextColor(20, 20, 20);
+  let summaryY = 38;
+  if (rec.story) {
+    doc.setFontSize(11);
+    doc.setTextColor(80, 80, 80);
+    const storyLines = doc.splitTextToSize(rec.story, 180);
+    doc.text(storyLines, 14, 38);
+    doc.setTextColor(20, 20, 20);
+    summaryY = 38 + storyLines.length * 6 + 4;
+  }
 
-  const summaryY = 45 + storyLines.length * 6 + 4;
   doc.setFontSize(11);
   doc.text(
     `Média: ${rec.average ?? "—"}    •    Consenso: ${rec.consensus ? "Sim" : "Não"}    •    Votos: ${rec.votes.length}`,

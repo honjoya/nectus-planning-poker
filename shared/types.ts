@@ -44,7 +44,6 @@ export interface TimerState {
 }
 
 export interface PokerState {
-  story: string;
   revealed: boolean;
   /** ids dos participantes que já votaram (os valores ficam ocultos até revelar). */
   voted: string[];
@@ -100,10 +99,10 @@ export interface RoomState {
 // ---------------------------------------------------------------------------
 export type ClientMessage =
   | { type: "join"; name: string; role: Role; clientId: string }
+  | { type: "rename"; name: string }
   | { type: "setMode"; mode: Mode }
   | { type: "kick"; targetId: string }
   // Poker
-  | { type: "poker:setStory"; title: string }
   | { type: "poker:vote"; value: PokerCard }
   | { type: "poker:reveal" }
   | { type: "poker:reset" }
